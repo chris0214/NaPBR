@@ -1,0 +1,6 @@
+{
+    "name": "NaOpenPBR.Editor",
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true,
+    "allowUnsafeCode": false
+}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.exr binary
+*.npy binary
+*.meta text eol=lf
+*.hlsl text eol=lf
+*.shader text eol=lf

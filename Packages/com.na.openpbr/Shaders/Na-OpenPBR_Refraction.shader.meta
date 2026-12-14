@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 0da5fc30299355b6a21530f0fd35d0b7
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures:
+  - _LUT_NaOpenPBR_GGX_MS: {fileID: 2800000, guid: 2363e83b07375d319ee0293c79111439, type: 3}
+  - _LUT_NaOpenPBR_Fuzz_LTC: {fileID: 2800000, guid: 014caef51bf455558895e593c7a14f5d, type: 3}
+  - _LUT_NaOpenPBR_PreIntegratedSSS: {fileID: 2800000, guid: 6baed4f7fddf5884ae5e3ba38fe72d55, type: 3}
+  userData:
+  assetBundleName:
+  assetBundleVariant:

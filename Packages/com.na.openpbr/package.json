@@ -1,0 +1,24 @@
+{
+  "name": "com.na.openpbr",
+  "displayName": "NaPBR",
+  "version": "1.0.0-beta.1",
+  "unity": "2022.3",
+  "description": "Physically based materials for VRChat PC worlds using Unity Built-in Forward and Direct3D 11. Includes the NaPBR material inspector and optional lighting integrations.",
+  "license": "MIT",
+  "author": {
+    "name": "chris0214",
+    "url": "https://github.com/chris0214"
+  },
+  "documentationUrl": "https://github.com/chris0214/NaPBR#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chris0214/NaPBR.git",
+    "directory": "Packages/com.na.openpbr"
+  },
+  "keywords": [
+    "shader",
+    "pbr",
+    "vrchat",
+    "built-in"
+  ]
+}

@@ -1,6 +1,7 @@
 # NaPBR
 
 面向 **VRChat PC 世界**的写实材质着色器。
+使用了 GPT6.3 Astra 协助进行开发/Debug
 
 **1.0.0-beta.1** · Unity 2022.3 · Built-in Forward · Windows / Direct3D 11 · Shader Model 5.0 · Linear
 
@@ -19,18 +20,6 @@
 基础包可独立使用，支持 Unity 光照贴图、光照探针、反射探针与 [Bakery](https://geom.io/bakery/wiki/index.php?title=Manual) 的 SH、RNM、MonoSH 等数据。可选的 [VRChat Light Volumes](https://github.com/REDSIM/VRCLightVolumes) 和 [LTCGI](https://github.com/PiMaker/ltcgi) 需在世界工程中另行安装和布置。
 
 启用插件时请使用**可写的本地包或嵌入包**。编辑器会根据已安装的光照接口更新 `OpenPBR_ExternalPackages.hlsl`。只读 Git 包缓存无法自动更新这个文件。建议每个世界使用独立副本，避免不同工程的插件配置互相覆盖。可在「世界光照 → 场景引用」检查材质和控制器。
-
-
-## 渲染原理
-
-| 模块 | 实现 |
-| --- | --- |
-| [基础反射](Packages/com.na.openpbr/Shaders/Library/BSDF/BSDF_Microfacet.hlsl) | EON 描述粗糙漫反射。镜面使用 GGX 分布和高度相关的 Smith 遮蔽项，按几何法线在像素内的变化抑制高光闪烁。 |
-| [金属与能量补偿](Packages/com.na.openpbr/Shaders/Library/BSDF/BSDF_Fresnel.hlsl) | F82 着色控制金属接近掠射角时的反射颜色。预积分 GGX 查找表提供方向反照率，用于补偿微表面间的多次反射，减轻粗糙金属过暗。 |
-| [分层材质](Packages/com.na.openpbr/Shaders/Library/BSDF/OpenPBR_Evaluate.hlsl) | 清漆根据光线进入和离开涂层的透射率衰减底层。织物绒毛使用 LTC 查表，薄膜按光程差估算干涉色，微闪光根据像素在 UV 中覆盖的面积调整采样。 |
-| [次表面散射](Packages/com.na.openpbr/Shaders/Library/BSDF/BSDF_Subsurface.hlsl) | 离线积分 Burley 扩散剖面。运行时结合表面曲率、RGB 散射半径与厚度近似局部散射和背光。 |
-| [透射](Packages/com.na.openpbr/Shaders/Library/BSDF/BSDF_Transmission.hlsl) | 根据折射率与厚度估算屏幕偏移。透射色指定参考深度处剩余的光量，光程翻倍时各通道透射率变为原值的平方。色散使用 Cauchy 近似和阿贝数计算不同波长的折射率。 |
-| [世界光照](Packages/com.na.openpbr/Shaders/Library/Lighting) | 将烘焙光照、探针与可选光源接入同一套材质求值。用 ZH3 重建低阶环境光的方向性，分别处理漫反射和镜面遮蔽。 |
 
 
 ## 技术参考

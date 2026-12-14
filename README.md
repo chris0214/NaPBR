@@ -5,15 +5,14 @@
 
 **1.0.0-beta.1** · Unity 2022.3 · Built-in Forward · Windows / Direct3D 11 · Shader Model 5.0 · Linear
 
-[安装与使用](#安装与使用) · · [渲染原理](#渲染原理) · [技术参考](#技术参考) · [开发与验证](tools/README.md)
+[安装与使用](#安装与使用) · [技术来源与致谢](#技术来源与致谢) · [技术参考](#技术参考) · [开发与验证](tools/README.md) · [许可](#许可)
 
 ## 安装与使用
 
 1. 确认工程使用 **Linear** 颜色空间。Gamma 工程会触发着色器编译错误。首次切换到 Linear 后若仍有旧错误，请重新导入 NaPBR 的 Shaders 目录。
 2. 从仓库下载并解压源码，或克隆到 Unity 工程外。只需要 [`Packages/com.na.openpbr`](Packages/com.na.openpbr) 这个目录。
 3. 在 Unity 的 **Window → Package Manager → + → Add package from disk** 中选择该目录下的 [`package.json`](Packages/com.na.openpbr/package.json)。也可以直接将整个 `com.na.openpbr` 目录放进工程的 `Packages`。两种方式任选其一。
-4. 新建材质，选择下表中的 Shader。在面板顶栏选一个预设，或从「表面」开始指定贴图。切换到「完整」可调整高级参数，搜索支持中、英、日文以及 `_SpecularRoughness` 这类属性名。
-
+4. 新建材质，选择 `Na-OpenPBR/OpenPBR`。在面板顶栏选一个预设，或从「表面」开始指定贴图。切换到「完整」可调整高级参数，搜索支持中、英、日文以及 `_SpecularRoughness` 这类属性名。
 
 ### 世界光照
 
@@ -21,6 +20,16 @@
 
 启用插件时请使用**可写的本地包或嵌入包**。编辑器会根据已安装的光照接口更新 `OpenPBR_ExternalPackages.hlsl`。只读 Git 包缓存无法自动更新这个文件。建议每个世界使用独立副本，避免不同工程的插件配置互相覆盖。可在「世界光照 → 场景引用」检查材质和控制器。
 
+## 技术来源与致谢
+
+NaPBR 依据 ASWF 的 [OpenPBR Surface 规范](https://academysoftwarefoundation.github.io/OpenPBR/) 设计材质分层，外观参考 Blender 的 Principled BSDF。我们为 Unity 和 VRChat 编写了实时着色管线、材质面板和迁移工具。
+
+- **Shader 实现**　感谢 Silent 的 [Filamented 1.4.0](https://github.com/s-ilent/Filamented/tree/c60c974eed103898d6a4e08cb97979cc1e59fbad)。我们改写了它的[微闪光实现](https://github.com/s-ilent/Filamented/blob/c60c974eed103898d6a4e08cb97979cc1e59fbad/Filamented/SharedGlintyBRDF.hlsl)，参考了它的世界光照接入和[粗糙镜面采样](https://github.com/s-ilent/Filamented/blob/c60c974eed103898d6a4e08cb97979cc1e59fbad/Filamented/FilamentLightMirror.cginc#L7)。其他工程参考包括 [Google Filament](https://github.com/google/filament) 和 Unity 内置 Standard Shader。微闪光算法见 [Kemppinen 等人的论文](https://doi.org/10.1145/3763282)。
+- **光照探针**　NaPBR 使用 [ZH3](https://research.activision.com/publications/2024/05/ZH3_QUADRATIC_ZONAL_HARMONICS) 重建探针光照，源码还保留了 Geomerics 的非线性重建函数。[Filamented 的探针模块](https://github.com/s-ilent/Filamented/blob/c60c974eed103898d6a4e08cb97979cc1e59fbad/Filamented/SharedSHLib.hlsl#L33-L37) 引用了 [pema99 的 Unity 示例](https://gist.github.com/pema99/f735ca33d1299abe0e143ee94fc61e73)。
+- **绒毛数据**　Tizian Zeltner、Brent Burley 和 Matt Jen-Yuan Chiang 公开的 [LTC Sheen 拟合表](https://github.com/tizian/ltc-sheen/tree/92624114a8ffc433389256f79a10332e54ba17f6) 是包内绒毛查找贴图的源数据。NaPBR 的[生成工具](tools/generate_luts.py)补齐缺失采样并转换为 EXR。
+- **可选光照支持**　感谢 [Bakery](https://geom.io/bakery/wiki/index.php?title=Manual)、[REDSIM 的 VRChat Light Volumes](https://github.com/REDSIM/VRCLightVolumes) 和 [PiMaker 的 LTCGI](https://github.com/PiMaker/ltcgi)。这些插件需另行安装。
+
+包内的[第三方声明](Packages/com.na.openpbr/Third%20Party%20Notices.md)列出了相关许可，并附有微闪光、镜面和探针模块的源码链接。
 
 ## 技术参考
 

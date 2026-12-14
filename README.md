@@ -1,10 +1,10 @@
 # NaPBR
 
-面向 **VRChat PC 世界**的写实材质着色器。NaPBR 采用 OpenPBR 的材质分层思路，让木器清漆、拉丝金属、织物和有色玻璃共用一套材质面板。针对 Unity 前向渲染，部分散射、折射和间接光使用实时近似。
+面向 **VRChat PC 世界**的写实材质着色器。
 
 **1.0.0-beta.1** · Unity 2022.3 · Built-in Forward · Windows / Direct3D 11 · Shader Model 5.0 · Linear
 
-[安装与使用](#安装与使用) · [贴图约定](#贴图约定) · [渲染原理](#渲染原理) · [技术参考](#技术参考) · [开发与验证](tools/README.md)
+[安装与使用](#安装与使用) · · [渲染原理](#渲染原理) · [技术参考](#技术参考) · [开发与验证](tools/README.md)
 
 ## 安装与使用
 
@@ -13,14 +13,6 @@
 3. 在 Unity 的 **Window → Package Manager → + → Add package from disk** 中选择该目录下的 [`package.json`](Packages/com.na.openpbr/package.json)。也可以直接将整个 `com.na.openpbr` 目录放进工程的 `Packages`。两种方式任选其一。
 4. 新建材质，选择下表中的 Shader。在面板顶栏选一个预设，或从「表面」开始指定贴图。切换到「完整」可调整高级参数，搜索支持中、英、日文以及 `_SpecularRoughness` 这类属性名。
 
-| Shader 菜单路径 | 用途 | 使用要点 |
-| --- | --- | --- |
-| `Na-OpenPBR/OpenPBR` | 建筑、道具、木材、金属、织物 | 从这里开始，按需开启材质层 |
-| `Na-OpenPBR/Refraction` | 玻璃、酒液、薄片 | 从玻璃预设起步，调整厚度、透射色和吸收深度 |
-| `Na-OpenPBR/Mirror` | VRChat 镜面 | 依赖 `VRC_MirrorReflection` 提供双眼纹理 |
-| `Na-OpenPBR/Terrain Blend` | 四层地表网格 | 用权重图、顶点色或高度与坡度混合，支持世界空间投影 |
-
-保留原有 Shader 路径和包标识，方便已有材质继续引用。迁移 Unity Standard 或支持的 Filamented 材质时，在 **Tools → NaPBR → Migrate Selected Materials** 中先选 **Preview**，检查报告后再迁移。建议保留默认的材质备份。
 
 ### 世界光照
 
@@ -28,18 +20,6 @@
 
 启用插件时请使用**可写的本地包或嵌入包**。编辑器会根据已安装的光照接口更新 `OpenPBR_ExternalPackages.hlsl`。只读 Git 包缓存无法自动更新这个文件。建议每个世界使用独立副本，避免不同工程的插件配置互相覆盖。可在「世界光照 → 场景引用」检查材质和控制器。
 
-## 贴图约定
-
-颜色贴图使用 sRGB，法线贴图按 Normal map 导入。通道贴图、厚度图和权重图关闭 sRGB。
-
-| 通道布局 | R | G | B | A |
-| --- | --- | --- | --- | --- |
-| ORM | 环境遮蔽 | 粗糙度 | 金属度 | — |
-| MOES | 金属度 | 环境遮蔽 | 自发光遮罩 | 光滑度 |
-| Mask Map | 金属度 | 环境遮蔽 | 细节遮罩 | 光滑度 |
-| 地形 ORMH | 环境遮蔽 | 粗糙度 | 金属度 | 混合高度 |
-
-粗糙度和金属度滑块会乘以贴图值。要完整保留贴图变化，先把两者设为 **1**。自定义布局支持重新指定通道和反转粗糙度。厚度图的 R 控制厚度，G 控制次表面散射的曲率遮罩。
 
 ## 渲染原理
 
@@ -52,12 +32,6 @@
 | [透射](Packages/com.na.openpbr/Shaders/Library/BSDF/BSDF_Transmission.hlsl) | 根据折射率与厚度估算屏幕偏移。透射色指定参考深度处剩余的光量，光程翻倍时各通道透射率变为原值的平方。色散使用 Cauchy 近似和阿贝数计算不同波长的折射率。 |
 | [世界光照](Packages/com.na.openpbr/Shaders/Library/Lighting) | 将烘焙光照、探针与可选光源接入同一套材质求值。用 ZH3 重建低阶环境光的方向性，分别处理漫反射和镜面遮蔽。 |
 
-### 使用边界
-
-- 目标是 PC 内置前向管线。当前不提供 Quest / Android、URP 或 HDRP 版本。
-- 折射依赖屏幕抓取，无法还原屏幕外的信息。多层透明物体仍受绘制顺序影响，建议将相互遮挡的酒液拆为独立渲染器。清晰玻璃跳过模糊采样，模糊与色散应在目标设备上评估。
-- 地形每层独立提供颜色、法线和 ORMH。启用法线阴影时，另用 UV0 法线图计算自阴影。Bakery 顶点光照占用顶点色时，请提供权重图。
-- 已在 Unity 2022.3.22f1、VRChat Worlds SDK 3.10.6 的空白工程中检查四款 Shader 的主通道。测试覆盖无插件、仅 Light Volumes 3.0.1、仅 LTCGI 1.7.4 和两者同时安装。尚未验证 VRChat 客户端双眼显示与目标显卡的帧时间。
 
 ## 技术参考
 
